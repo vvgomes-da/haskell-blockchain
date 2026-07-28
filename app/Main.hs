@@ -27,7 +27,7 @@ data Block = Block
   { index :: Int,
     timestamp :: Text,
     transactions :: [Transaction],
-    previousHash :: Text,
+    previousHash :: Maybe Text,
     proof :: Int
   }
   deriving (Show, Eq, Generic, ToJSON, FromJSON)
@@ -66,7 +66,7 @@ newBlock ts proof bc =
           { index = length (chain bc) + 1,
             timestamp = ts,
             transactions = pendingTransactions bc,
-            previousHash = hashBlock (lastBlock bc),
+            previousHash = Just $ hashBlock (lastBlock bc),
             proof = proof
           }
       newbc = bc {chain = chain bc ++ [b], pendingTransactions = []}
@@ -78,7 +78,7 @@ genesisBlock =
     { index = 1,
       timestamp = "2026-07-28T00:00:00Z",
       transactions = [],
-      previousHash = "0",
+      previousHash = Nothing,
       proof = 100
     }
 
