@@ -1,0 +1,8 @@
+dist-newstyle/
+.git/
+.gitignore
+.ghci
+*.md
+LICENSE
+Dockerfile
+.dockerignore
