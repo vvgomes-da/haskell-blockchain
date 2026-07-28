@@ -4,14 +4,15 @@
 
 module Main (main) where
 
-import Control.Monad.IO.Class (liftIO)
-import Data.Aeson (FromJSON, ToJSON, encode)
+import Data.Aeson (FromJSON, ToJSON, encode, object, (.=))
 import Data.ByteString.Lazy qualified as BL
 import Data.Digest.Pure.SHA (sha256, showDigest)
-import Data.IORef (atomicModifyIORef, newIORef, readIORef)
+import Data.IORef (atomicModifyIORef', newIORef, readIORef)
 import Data.Text (Text, isPrefixOf)
 import Data.Text qualified as T
 import Data.Text.Encoding (encodeUtf8)
+import Data.Time.Clock (getCurrentTime)
+import Data.Time.Format.ISO8601 (iso8601Show)
 import GHC.Generics (Generic)
 import Web.Scotty
 
@@ -91,3 +92,11 @@ main = do
     get "/chain" $ do
       bc <- liftIO $ readIORef ref
       json $ chain bc
+
+    post "/transactions" $ do
+      tx <- jsonData
+      idx <- liftIO $
+        atomicModifyIORef' ref $ \bc ->
+          let (i, newbc) = newTransaction tx bc
+           in (newbc, i)
+      json $ object ["index" .= idx]
