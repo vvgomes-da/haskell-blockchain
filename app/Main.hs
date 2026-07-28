@@ -7,6 +7,7 @@ module Main (main) where
 import Data.Aeson (FromJSON, ToJSON, encode)
 import Data.ByteString.Lazy qualified as BL
 import Data.Digest.Pure.SHA (sha256, showDigest)
+import Data.IORef (atomicModifyIORef, newIORef, readIORef)
 import Data.Text (Text, isPrefixOf)
 import Data.Text qualified as T
 import Data.Text.Encoding (encodeUtf8)
@@ -83,5 +84,7 @@ initialBlockchain :: Blockchain
 initialBlockchain = Blockchain {chain = [genesisBlock], pendingTransactions = []}
 
 main :: IO ()
-main = scotty 3000 $ do
-  get "/hello" $ text "Hello from Haskell!"
+main = do
+  ref <- newIORef initialBlockchain
+  scotty 3000 $ do
+    get "/hello" $ text "Hello from Haskell!"
