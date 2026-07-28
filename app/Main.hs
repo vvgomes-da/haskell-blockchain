@@ -100,3 +100,15 @@ main = do
           let (i, newbc) = newTransaction tx bc
            in (newbc, i)
       json $ object ["index" .= idx]
+
+    post "/mine" $ do
+      now <- liftIO getCurrentTime
+      let ts = T.pack (iso8601Show now)
+      block <- liftIO $ atomicModifyIORef' ref $ \bc ->
+        let lastProof = proof (lastBlock bc)
+            newProof = proofOfWork lastProof
+            reward = Transaction "0" "node" 1
+            bcWithTx = bc {pendingTransactions = pendingTransactions bc ++ [reward]}
+            (b, newbc) = newBlock ts newProof bcWithTx
+         in (newbc, b)
+      json block
