@@ -5,9 +5,11 @@
 module Main (main) where
 
 import Data.Aeson (FromJSON, ToJSON, encode)
+import Data.ByteString.Lazy qualified as BL
 import Data.Digest.Pure.SHA (sha256, showDigest)
-import Data.Text (Text)
+import Data.Text (Text, isPrefixOf)
 import Data.Text qualified as T
+import Data.Text.Encoding (encodeUtf8)
 import GHC.Generics (Generic)
 import Web.Scotty
 
@@ -36,6 +38,9 @@ data Blockchain = Blockchain
 hashBlock :: Block -> Text
 hashBlock = T.pack . showDigest . sha256 . encode
 
+hashString :: Text -> Text
+hashString = T.pack . showDigest . sha256 . BL.fromStrict . encodeUtf8
+
 lastBlock :: Blockchain -> Block
 lastBlock = last . chain
 
@@ -44,6 +49,9 @@ newTransaction tx bc =
   let updatedPending = pendingTransactions bc ++ [tx]
       updatedBlockchain = bc {pendingTransactions = updatedPending}
    in (index (lastBlock bc) + 1, updatedBlockchain)
+
+validProof :: Int -> Int -> Bool
+validProof lp p = isPrefixOf "0000" (hashString (T.pack (show lp ++ show p)))
 
 main :: IO ()
 main = scotty 3000 $ do
