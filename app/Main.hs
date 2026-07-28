@@ -39,6 +39,12 @@ hashBlock = T.pack . showDigest . sha256 . encode
 lastBlock :: Blockchain -> Block
 lastBlock = last . chain
 
+newTransaction :: Transaction -> Blockchain -> (Int, Blockchain)
+newTransaction tx bc =
+  let updatedPending = pendingTransactions bc ++ [tx]
+      updatedBlockchain = bc {pendingTransactions = updatedPending}
+   in (index (lastBlock bc) + 1, updatedBlockchain)
+
 main :: IO ()
 main = scotty 3000 $ do
   get "/hello" $ text "Hello from Haskell!"
