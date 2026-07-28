@@ -57,7 +57,11 @@ validProof :: Int -> Int -> Bool
 validProof lp p = "0000" `isPrefixOf` hashString (T.pack (show lp ++ show p))
 
 proofOfWork :: Int -> Int
-proofOfWork lastProof = head [p | p <- [0 ..], validProof lastProof p]
+proofOfWork lastProof = go 0
+  where
+    go p
+      | validProof lastProof p = p
+      | otherwise = go (p + 1)
 
 newBlock :: Text -> Int -> Blockchain -> (Block, Blockchain)
 newBlock ts proof bc =
