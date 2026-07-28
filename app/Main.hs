@@ -36,7 +36,9 @@ data Blockchain = Blockchain
 hashBlock :: Block -> Text
 hashBlock = T.pack . showDigest . sha256 . encode
 
+lastBlock :: Blockchain -> Block
+lastBlock = last . chain
+
 main :: IO ()
 main = scotty 3000 $ do
   get "/hello" $ text "Hello from Haskell!"
-
