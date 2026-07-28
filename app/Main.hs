@@ -69,6 +69,16 @@ newBlock ts proof bc =
       newbc = bc {chain = chain bc ++ [b], pendingTransactions = []}
    in (b, newbc)
 
+genesisBlock :: Block
+genesisBlock =
+  Block
+    { index = 1,
+      timestamp = "2026-07-28T00:00:00Z",
+      transactions = [],
+      previousHash = "0",
+      proof = 100
+    }
+
 main :: IO ()
 main = scotty 3000 $ do
   get "/hello" $ text "Hello from Haskell!"
