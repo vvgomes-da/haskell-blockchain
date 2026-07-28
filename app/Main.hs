@@ -4,8 +4,10 @@
 
 module Main (main) where
 
-import Data.Aeson (FromJSON, ToJSON)
+import Data.Aeson (FromJSON, ToJSON, encode)
+import Data.Digest.Pure.SHA (sha256, showDigest)
 import Data.Text (Text)
+import Data.Text qualified as T
 import GHC.Generics (Generic)
 import Web.Scotty
 
@@ -31,6 +33,10 @@ data Blockchain = Blockchain
   }
   deriving (Show, Eq, Generic, ToJSON, FromJSON)
 
+hashBlock :: Block -> Text
+hashBlock = T.pack . showDigest . sha256 . encode
+
 main :: IO ()
 main = scotty 3000 $ do
   get "/hello" $ text "Hello from Haskell!"
+
