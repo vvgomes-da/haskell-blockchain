@@ -53,6 +53,9 @@ newTransaction tx bc =
 validProof :: Int -> Int -> Bool
 validProof lp p = isPrefixOf "0000" (hashString (T.pack (show lp ++ show p)))
 
+proofOfWork :: Int -> Int
+proofOfWork lastProof = head [p | p <- [0 ..], validProof lastProof p]
+
 main :: IO ()
 main = scotty 3000 $ do
   get "/hello" $ text "Hello from Haskell!"
