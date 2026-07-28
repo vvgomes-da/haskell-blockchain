@@ -52,7 +52,7 @@ newTransaction tx bc =
    in (index (lastBlock bc) + 1, newbc)
 
 validProof :: Int -> Int -> Bool
-validProof lp p = isPrefixOf "0000" (hashString (T.pack (show lp ++ show p)))
+validProof lp p = "0000" `isPrefixOf` hashString (T.pack (show lp ++ show p))
 
 proofOfWork :: Int -> Int
 proofOfWork lastProof = head [p | p <- [0 ..], validProof lastProof p]
