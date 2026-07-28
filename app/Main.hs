@@ -4,6 +4,7 @@
 
 module Main (main) where
 
+import Control.Monad.IO.Class (liftIO)
 import Data.Aeson (FromJSON, ToJSON, encode)
 import Data.ByteString.Lazy qualified as BL
 import Data.Digest.Pure.SHA (sha256, showDigest)
@@ -87,4 +88,6 @@ main :: IO ()
 main = do
   ref <- newIORef initialBlockchain
   scotty 3000 $ do
-    get "/hello" $ text "Hello from Haskell!"
+    get "/chain" $ do
+      bc <- liftIO $ readIORef ref
+      json $ chain bc
