@@ -79,6 +79,9 @@ genesisBlock =
       proof = 100
     }
 
+initialBlockchain :: Blockchain
+initialBlockchain = Blockchain {chain = [genesisBlock], pendingTransactions = []}
+
 main :: IO ()
 main = scotty 3000 $ do
   get "/hello" $ text "Hello from Haskell!"
