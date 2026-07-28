@@ -46,15 +46,28 @@ lastBlock = last . chain
 
 newTransaction :: Transaction -> Blockchain -> (Int, Blockchain)
 newTransaction tx bc =
-  let updatedPending = pendingTransactions bc ++ [tx]
-      updatedBlockchain = bc {pendingTransactions = updatedPending}
-   in (index (lastBlock bc) + 1, updatedBlockchain)
+  let txs = pendingTransactions bc ++ [tx]
+      newbc = bc {pendingTransactions = txs}
+   in (index (lastBlock bc) + 1, newbc)
 
 validProof :: Int -> Int -> Bool
 validProof lp p = isPrefixOf "0000" (hashString (T.pack (show lp ++ show p)))
 
 proofOfWork :: Int -> Int
 proofOfWork lastProof = head [p | p <- [0 ..], validProof lastProof p]
+
+newBlock :: Text -> Int -> Blockchain -> (Block, Blockchain)
+newBlock ts proof bc =
+  let b =
+        Block
+          { index = length (chain bc) + 1,
+            timestamp = ts,
+            transactions = pendingTransactions bc,
+            previousHash = hashBlock (lastBlock bc),
+            proof = proof
+          }
+      newbc = bc {chain = chain bc ++ [b], pendingTransactions = []}
+   in (b, newbc)
 
 main :: IO ()
 main = scotty 3000 $ do
